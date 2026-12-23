@@ -59,12 +59,13 @@ function usenetNzbBaseName($name, $hash)
     if ($name === '') {
         $name = $hash;
     }
-    if (function_exists('mb_substr')) {
-        $name = mb_substr($name, 0, 120);
+    if (function_exists('mb_strcut')) {
+        $name = mb_strcut($name, 0, 120, 'UTF-8');
     } else {
         $name = substr($name, 0, 120);
     }
-    return($name);
+    $name = trim($name, " \t.");
+    return($name === '' ? $hash : $name);
 }
 
 function usenetNntpLine($fp)
