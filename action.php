@@ -59,12 +59,13 @@ function usenetNzbBaseName($name, $hash)
     if ($name === '') {
         $name = $hash;
     }
-    if (function_exists('mb_substr')) {
-        $name = mb_substr($name, 0, 120);
+    if (function_exists('mb_strcut')) {
+        $name = mb_strcut($name, 0, 120, 'UTF-8');
     } else {
         $name = substr($name, 0, 120);
     }
-    return($name);
+    $name = trim($name, " \t.");
+    return($name === '' ? $hash : $name);
 }
 
 function usenetNntpLine($fp)
@@ -86,6 +87,12 @@ function usenetNntpWrite($fp, $line)
 function usenetNntpCode($line)
 {
     return(substr($line, 0, 3));
+}
+
+function usenetNntpStatusSuffix($line)
+{
+    $code = usenetNntpCode($line);
+    return(preg_match('/^\\d{3}$/', $code) ? ' with status ' . $code : '');
 }
 
 function usenetTestNntp($configPath)
@@ -123,7 +130,7 @@ function usenetTestNntp($configPath)
         $banner = usenetNntpLine($fp);
         $bannerCode = usenetNntpCode($banner);
         if ($bannerCode !== '200' && $bannerCode !== '201') {
-            throw new Exception("Unexpected NNTP banner: " . $banner);
+            throw new Exception("Unexpected NNTP banner response");
         }
 
         $user = trim((string)($config['user'] ?? ''));
@@ -142,7 +149,7 @@ function usenetTestNntp($configPath)
                 $code = usenetNntpCode($response);
             }
             if ($code !== '281') {
-                throw new Exception("NNTP authentication failed: " . $response);
+                throw new Exception("NNTP authentication failed" . usenetNntpStatusSuffix($response));
             }
         }
 
@@ -183,7 +190,7 @@ function usenetTestNntp($configPath)
             return([ "status" => 0, "message" => $authText . "; server accepts posting" ]);
         }
         if ($postProbe === false) {
-            return([ "status" => 1, "message" => $authText . ", but posting was rejected: " . $postResponse ]);
+            return([ "status" => 1, "message" => $authText . ", but posting was rejected" . usenetNntpStatusSuffix($postResponse) ]);
         }
         if ($bannerCode === '201' || $postCapability === false) {
             return([ "status" => 1, "message" => $authText . ", but the server does not advertise posting" ]);
@@ -313,15 +320,6 @@ if (isset($_REQUEST['cmd'])) {
                     $nzbPath = $taskDir . '/result.nzb';
                 } else {
                     $nzbPath = $outdir . '/' . $nzbBase . '.nzb';
-                    if (file_exists($nzbPath)) {
-                        for ($i = 1; $i < 1000; $i++) {
-                            $candidate = $outdir . '/' . $nzbBase . '-' . $i . '.nzb';
-                            if (!file_exists($candidate)) {
-                                $nzbPath = $candidate;
-                                break;
-                            }
-                        }
-                    }
                 }
 
                 $commands = [];

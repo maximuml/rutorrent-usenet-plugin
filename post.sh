@@ -26,6 +26,49 @@ task_nzb="${task_dir}/result.nzb"
 release_base=${release_base:-$(basename "${nzb_path}" .nzb)}
 post_input=${source_path}
 
+copy_nzb_unique() {
+  src=$1
+  preferred=$2
+  outdir=$(dirname "${preferred}") || return 1
+  tmp=$(mktemp "${outdir}/.usenet-nzb.XXXXXX") || return 1
+  if ! cp "${src}" "${tmp}" 2>/dev/null; then
+    rm -f "${tmp}"
+    return 1
+  fi
+
+  use_ln=0
+  probe="${tmp}.probe"
+  if ln "${tmp}" "${probe}" 2>/dev/null; then
+    rm -f "${probe}"
+    use_ln=1
+  fi
+
+  base=${preferred%.nzb}
+  i=0
+  while [ ${i} -lt 1000 ]; do
+    if [ ${i} -eq 0 ]; then
+      candidate=${preferred}
+    else
+      candidate="${base}-${i}.nzb"
+    fi
+    if [ ${use_ln} -eq 1 ]; then
+      if ln "${tmp}" "${candidate}" 2>/dev/null; then
+        rm -f "${tmp}"
+        printf '%s\n' "${candidate}"
+        return 0
+      fi
+    elif (set -C; cat "${tmp}" > "${candidate}") 2>/dev/null; then
+      rm -f "${tmp}"
+      printf '%s\n' "${candidate}"
+      return 0
+    fi
+    i=$((i + 1))
+  done
+
+  rm -f "${tmp}"
+  return 1
+}
+
 cleanup() {
   rm -rf "${par2_dir}" "${archive_dir}"
 }
@@ -65,6 +108,7 @@ if [ "${par2_enabled}" = "1" ]; then
   mkdir -p "${par2_dir}" || exit 1
   "${parpar_bin}" \
     -s "${par2_slice_size}" \
+    -S \
     -r "${par2_redundancy}" \
     -m "${par2_memory}" \
     -R \
@@ -80,14 +124,13 @@ set -- \
   --log-time \
   --nzb-del-incomplete \
   --overwrite \
-  --nzb-title "${comment}" \
-  --out "${nzb_path}"
+  --out "${task_nzb}"
 
 if [ -n "${groups}" ]; then
   set -- "$@" --groups "${groups}"
 fi
 if [ -n "${comment}" ]; then
-  set -- "$@" --comment "${comment}"
+  set -- "$@" --comment "${comment}" --nzb-title "${comment}"
 fi
 
 echo "Posting to Usenet..."
@@ -100,9 +143,17 @@ rc=$?
 
 if [ ${rc} -eq 0 ]; then
   if [ "${nzb_path}" != "${task_nzb}" ]; then
-    cp -f "${nzb_path}" "${task_nzb}" || rc=1
+    final_nzb=$(copy_nzb_unique "${task_nzb}" "${nzb_path}")
+    copy_rc=$?
+    if [ ${copy_rc} -eq 0 ]; then
+      echo "NZB written to ${final_nzb}"
+      chmod a+r "${final_nzb}" 2>/dev/null || true
+    else
+      echo "Can't write NZB to output directory"
+      rc=1
+    fi
   fi
-  chmod a+r "${nzb_path}" "${task_nzb}" 2>/dev/null || true
+  chmod a+r "${task_nzb}" 2>/dev/null || true
 fi
 
 exit ${rc}

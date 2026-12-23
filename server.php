@@ -72,9 +72,14 @@ function usenetSaveNyuuConfig($configPath, $distPath)
         unset($config['password']);
     }
 
-    $hasPassword = (string)($config['password'] ?? '') !== '';
+    $previousHost = trim((string)($config['host'] ?? ''));
+    $hostChanged = $previousHost !== '' && strcasecmp($previousHost, $host) !== 0;
+    $hasPassword = !$hostChanged && (string)($config['password'] ?? '') !== '';
     if ($user !== '' && !$hasPassword && $password === '') {
-        return([ "status" => 1, "message" => "NNTP password is required" ]);
+        $message = $hostChanged
+            ? "NNTP password is required when changing the host"
+            : "NNTP password is required";
+        return([ "status" => 1, "message" => $message ]);
     }
 
     $config['host'] = $host;
