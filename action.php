@@ -319,15 +319,20 @@ if (isset($_REQUEST['cmd'])) {
                 if ($outdir === '') {
                     $nzbPath = $taskDir . '/result.nzb';
                 } else {
-                    $nzbPath = $outdir . '/' . $nzbBase . '.nzb';
-                    if (file_exists($nzbPath)) {
-                        for ($i = 1; $i < 1000; $i++) {
-                            $candidate = $outdir . '/' . $nzbBase . '-' . $i . '.nzb';
-                            if (!file_exists($candidate)) {
-                                $nzbPath = $candidate;
-                                break;
-                            }
+                    $nzbPath = null;
+                    for ($i = 0; $i < 1000; $i++) {
+                        $suffix = $i === 0 ? '' : '-' . $i;
+                        $candidate = $outdir . '/' . $nzbBase . $suffix . '.nzb';
+                        $reserved = @fopen($candidate, 'x');
+                        if ($reserved !== false) {
+                            fclose($reserved);
+                            $nzbPath = $candidate;
+                            break;
                         }
+                    }
+                    if ($nzbPath === null) {
+                        $ret = usenetTaskError("Can't reserve NZB output path");
+                        break;
                     }
                 }
 
