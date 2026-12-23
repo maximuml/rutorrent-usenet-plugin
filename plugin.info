@@ -1,0 +1,11 @@
+plugin.description: This plugin posts completed torrent data to Usenet with Nyuu.
+plugin.author: maximuml
+plugin.version: 1.1
+plugin.dependencies: _task
+plugin.runlevel: 11
+rtorrent.remote: error
+rtorrent.external.error: nyuu
+rtorrent.external.warning: parpar
+rtorrent.script.error: post.sh
+rtorrent.php.error: conf.php
+php.extensions.error: json
