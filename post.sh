@@ -65,6 +65,7 @@ if [ "${par2_enabled}" = "1" ]; then
   mkdir -p "${par2_dir}" || exit 1
   "${parpar_bin}" \
     -s "${par2_slice_size}" \
+    -S \
     -r "${par2_redundancy}" \
     -m "${par2_memory}" \
     -R \
