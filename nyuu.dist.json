@@ -1,0 +1,17 @@
+{
+  "host": "news.example.com",
+  "port": 563,
+  "ssl": true,
+  "user": "CHANGE_ME",
+  "password": "CHANGE_ME",
+  "connections": 4,
+  "article-size": "700K",
+  "from": "ruTorrent <poster@example.com>",
+  "groups": "alt.binaries.test",
+  "check-connections": 1,
+  "check-tries": 2,
+  "check-delay": "5s",
+  "check-retry-delay": "30s",
+  "check-post-tries": 1,
+  "quiet": false
+}
