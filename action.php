@@ -88,6 +88,12 @@ function usenetNntpCode($line)
     return(substr($line, 0, 3));
 }
 
+function usenetNntpStatusSuffix($line)
+{
+    $code = usenetNntpCode($line);
+    return(preg_match('/^\\d{3}$/', $code) ? ' with status ' . $code : '');
+}
+
 function usenetTestNntp($configPath)
 {
     if (empty($configPath) || !is_file($configPath)) {
@@ -123,7 +129,7 @@ function usenetTestNntp($configPath)
         $banner = usenetNntpLine($fp);
         $bannerCode = usenetNntpCode($banner);
         if ($bannerCode !== '200' && $bannerCode !== '201') {
-            throw new Exception("Unexpected NNTP banner: " . $banner);
+            throw new Exception("Unexpected NNTP banner response");
         }
 
         $user = trim((string)($config['user'] ?? ''));
@@ -142,7 +148,7 @@ function usenetTestNntp($configPath)
                 $code = usenetNntpCode($response);
             }
             if ($code !== '281') {
-                throw new Exception("NNTP authentication failed: " . $response);
+                throw new Exception("NNTP authentication failed" . usenetNntpStatusSuffix($response));
             }
         }
 
@@ -183,7 +189,7 @@ function usenetTestNntp($configPath)
             return([ "status" => 0, "message" => $authText . "; server accepts posting" ]);
         }
         if ($postProbe === false) {
-            return([ "status" => 1, "message" => $authText . ", but posting was rejected: " . $postResponse ]);
+            return([ "status" => 1, "message" => $authText . ", but posting was rejected" . usenetNntpStatusSuffix($postResponse) ]);
         }
         if ($bannerCode === '201' || $postCapability === false) {
             return([ "status" => 1, "message" => $authText . ", but the server does not advertise posting" ]);
