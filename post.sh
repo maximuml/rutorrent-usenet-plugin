@@ -124,14 +124,13 @@ set -- \
   --log-time \
   --nzb-del-incomplete \
   --overwrite \
-  --nzb-title "${comment}" \
   --out "${task_nzb}"
 
 if [ -n "${groups}" ]; then
   set -- "$@" --groups "${groups}"
 fi
 if [ -n "${comment}" ]; then
-  set -- "$@" --comment "${comment}"
+  set -- "$@" --comment "${comment}" --nzb-title "${comment}"
 fi
 
 echo "Posting to Usenet..."
