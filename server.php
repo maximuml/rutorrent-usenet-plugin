@@ -18,7 +18,7 @@ function usenetPublicNyuuConfig($configPath)
         "ssl" => array_key_exists('ssl', $config) ? (!empty($config['ssl']) ? 1 : 0) : 1,
         "user" => (string)($config['user'] ?? ''),
         "passwordSet" => (string)($config['password'] ?? '') !== '' ? 1 : 0,
-        "connections" => intval($config['connections'] ?? 4),
+        "connections" => intval($config['connections'] ?? 20),
         "articleSize" => (string)($config['article-size'] ?? '700K'),
         "from" => (string)($config['from'] ?? 'ruTorrent <poster@example.com>'),
     ]);

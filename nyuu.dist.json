@@ -4,7 +4,7 @@
   "ssl": true,
   "user": "CHANGE_ME",
   "password": "CHANGE_ME",
-  "connections": 4,
+  "connections": 20,
   "article-size": "700K",
   "from": "ruTorrent <poster@example.com>",
   "groups": "alt.binaries.test",
