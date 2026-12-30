@@ -14,6 +14,6 @@ $usenetDefaultOutdir = '';
 $usenetDefaultPar2 = true;
 $usenetDefaultArchive = true;
 $usenetArchiveVolumeSize = '100M';
-$usenetPar2Redundancy = '10%';
+$usenetPar2Redundancy = '25%';
 $usenetPar2SliceSize = '2M';
 $usenetPar2Memory = '1G';

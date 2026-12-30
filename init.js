@@ -71,7 +71,7 @@ plugin.usenetLoadServerSettings = function() {
 		.val('')
 		.data('typed', false)
 		.attr('placeholder', cfg.passwordSet ? '••••••••' : '');
-	$('#usenet_server_connections').val(cfg.connections || 4);
+	$('#usenet_server_connections').val(cfg.connections || 20);
 	$('#usenet_server_article_size').val(cfg.articleSize || '700K');
 	$('#usenet_server_from').val(cfg.from || 'ruTorrent <poster@example.com>');
 }
@@ -82,7 +82,7 @@ plugin.usenetServerWasChanged = function() {
 		|| iv($('#usenet_server_port').val()) !== iv(cfg.port || 563)
 		|| $('#usenet_server_ssl').prop('checked') !== (cfg.ssl != 0)
 		|| $('#usenet_server_user').val().trim() !== (cfg.user || '')
-		|| iv($('#usenet_server_connections').val()) !== iv(cfg.connections || 4)
+		|| iv($('#usenet_server_connections').val()) !== iv(cfg.connections || 20)
 		|| $('#usenet_server_article_size').val().trim() !== (cfg.articleSize || '700K')
 		|| $('#usenet_server_from').val().trim() !== (cfg.from || 'ruTorrent <poster@example.com>')
 		|| plugin.usenetPasswordWasTyped();
@@ -236,7 +236,7 @@ plugin.onLangLoaded = function() {
 		$('#usenet_par2').prop('checked', plugin.usenetSettings.par2 != 0);
 		$('#usenet_archive').prop('checked', plugin.usenetSettings.archive != 0);
 		$('#usenet_volume').val(plugin.usenetSettings.volume || '100M').prop('disabled', plugin.usenetSettings.archive == 0);
-		$('#usenet_redundancy').val(plugin.usenetSettings.redundancy || '10%').prop('disabled', plugin.usenetSettings.par2 == 0);
+		$('#usenet_redundancy').val(plugin.usenetSettings.redundancy || '25%').prop('disabled', plugin.usenetSettings.par2 == 0);
 	});
 
 	$('#usenet_par2').on('change', function() {
